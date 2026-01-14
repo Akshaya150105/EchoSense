@@ -1,0 +1,11 @@
+# HuggingFace / Wav2Vec2 models
+wav2vec2_checkpoints/
+backend/wav2vec2_checkpoints/
+
+# Model files
+*.bin
+*.pt
+*.pth
+
+# Cache
+.cache/
