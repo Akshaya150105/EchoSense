@@ -4,6 +4,7 @@ import hashlib
 from datetime import datetime
 from typing import Optional, Dict, Any
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +15,10 @@ def generate_audio_hash(audio_bytes: bytes) -> str:
 class RedisManager:
     """Redis manager for caching and session management"""
     
-    def __init__(self, host='localhost', port=6379, db=0):
+    def __init__(self, host=None, port=None, db=None):
+        host = host or os.getenv('REDIS_HOST', 'localhost')
+        port = int(port or os.getenv('REDIS_PORT', 6379))
+        db = int(db or os.getenv('REDIS_DB', 0))
         try:
             self.client = redis.Redis(
                 host=host,
@@ -25,10 +29,10 @@ class RedisManager:
             )
             # Test connection
             self.client.ping()
-            logger.info("✅ Redis connected successfully")
+            logger.info("Redis connected successfully")
             self.connected = True
         except redis.ConnectionError:
-            logger.warning("⚠️ Redis connection failed. Caching disabled.")
+            logger.warning("Redis connection failed. Caching disabled.")
             self.client = None
             self.connected = False
     
@@ -54,10 +58,10 @@ class RedisManager:
         try:
             key = f"transcription:{audio_hash}"
             self.client.setex(key, ttl, json.dumps(result))
-            logger.info(f"✅ Cached transcription: {audio_hash}")
+            logger.info(f"Cached transcription: {audio_hash}")
             return True
         except Exception as e:
-            logger.error(f"❌ Failed to cache transcription: {e}")
+            logger.error(f"Failed to cache transcription: {e}")
             return False
     
     def get_cached_transcription(self, audio_hash: str) -> Optional[Dict[str, Any]]:
@@ -70,13 +74,13 @@ class RedisManager:
             cached = self.client.get(key)
             
             if cached:
-                logger.info(f"✅ Cache HIT: {audio_hash}")
+                logger.info(f"Cache HIT: {audio_hash}")
                 return json.loads(cached)
             else:
-                logger.info(f"❌ Cache MISS: {audio_hash}")
+                logger.info(f"Cache MISS: {audio_hash}")
                 return None
         except Exception as e:
-            logger.error(f"❌ Failed to get cached transcription: {e}")
+            logger.error(f"Failed to get cached transcription: {e}")
             return None
     
     # ========================================================================
@@ -91,10 +95,10 @@ class RedisManager:
         try:
             key = f"emotion:{method}:{audio_hash}"
             self.client.setex(key, ttl, json.dumps(result))
-            logger.info(f"✅ Cached emotion ({method}): {audio_hash}")
+            logger.info(f"Cached emotion ({method}): {audio_hash}")
             return True
         except Exception as e:
-            logger.error(f"❌ Failed to cache emotion: {e}")
+            logger.error(f"Failed to cache emotion: {e}")
             return False
     
     def get_cached_emotion(self, audio_hash: str, method: str = "simple") -> Optional[Dict[str, Any]]:
@@ -107,13 +111,13 @@ class RedisManager:
             cached = self.client.get(key)
             
             if cached:
-                logger.info(f"✅ Emotion cache HIT ({method}): {audio_hash}")
+                logger.info(f"Emotion cache HIT ({method}): {audio_hash}")
                 return json.loads(cached)
             else:
-                logger.info(f"❌ Emotion cache MISS ({method}): {audio_hash}")
+                logger.info(f"Emotion cache MISS ({method}): {audio_hash}")
                 return None
         except Exception as e:
-            logger.error(f"❌ Failed to get cached emotion: {e}")
+            logger.error(f"Failed to get cached emotion: {e}")
             return None
     
     # ========================================================================

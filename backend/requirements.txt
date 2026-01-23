@@ -1,0 +1,28 @@
+# Core
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Redis
+redis>=5.0.0
+
+# Audio Processing
+librosa>=0.10.0
+soundfile>=0.12.1
+pydub>=0.25.1
+noisereduce>=3.0.0
+
+# ASR
+openai-whisper>=20231117
+
+# Speaker Verification
+speechbrain>=0.5.16
+
+# Emotion Recognition
+transformers>=4.35.0
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# Utilities
+numpy>=1.24.0
+requests>=2.31.0
